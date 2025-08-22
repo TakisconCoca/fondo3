@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fondo Animado</title>
+<style>
+  :root{
+    --btn-bg: rgba(255,255,255,0.85);
+    --btn-color: #111;
+  }
+  body{
+    margin:0;
+    overflow:hidden;
+    font-family: system-ui, Arial, sans-serif;
+    transition: color .3s ease, background-color .3s ease;
+  }
+
+  #fondo{
+    position:fixed;
+    inset:0;
+    background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+    background-size:400% 400%;
+    animation:cambioDegradado 18s ease infinite;
+    transition: background 0.8s ease;
+    z-index:-2;
+  }
+
+  #capa-efectos{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-1;
+  }
+
+  @keyframes cambioDegradado{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+
+  .particula, .flor, .hoja, .efx{
+    position:absolute;
+    will-change: transform, opacity;
+    animation: flotar linear infinite;
+  }
+  .particula{
+    width:10px; height:10px; border-radius:50%;
+    background: rgba(255,255,255,0.85);
+  }
+  .flor{ font-size:20px; opacity:.85; }
+  .hoja{ font-size:20px; opacity:.85; }
+
+  @keyframes flotar{
+    from{ transform: translateY(100vh) scale(.6); opacity:1; }
+    to{ transform: translateY(-12vh) scale(1.4); opacity:0; }
+  }
+
+  .botones{
+    position:fixed;
+    top: 120px;
+    right: 14px;
+    display:flex; flex-direction:column; gap:10px;
+    z-index:10;
+  }
+  button{
+    padding:10px 14px; border:none; border-radius:10px; cursor:pointer;
+    background: var(--btn-bg); color: var(--btn-color); font-weight:700;
+    box-shadow: 0 6px 16px rgba(0,0,0,.15);
+    transition: transform .08s ease, background .25s ease;
+  }
+  button:hover{ transform: translateY(-1px); }
+  button:active{ transform: translateY(0); }
+
+  body.noche{
+    --btn-bg: rgba(20,20,24,0.85);
+    --btn-color: #fff;
+    color:#fff;
+  }
+
+  .credit{
+    position:fixed;
+    bottom:20px;
+    width:100%;
+    text-align:center;
+    font-size:12px;
+    color:rgba(255,255,255,0.6);
+    font-weight:500;
+    letter-spacing:1px;
+    z-index:5;
+  }
+</style>
+</head>
+<body class="dia">
+  <div id="fondo"></div>
+  <div id="capa-efectos"></div>
+
+  <div class="botones">
+    <button id="btn-fondo">Cambiar Fondo</button>
+    <button id="btn-efectos">Efectos</button>
+    <button id="btn-tema">Cambiar a Noche</button>
+    <button id="btn-galeria">Galería</button>
+  </div>
+
+  <div class="credit">XAT.COM/WANDERFUL</div>
+
+<script>
+  const fondosDia = [
+    "linear-gradient(45deg,#ff9a9e,#fad0c4)",
+    "linear-gradient(45deg,#a1c4fd,#c2e9fb)",
+    "linear-gradient(45deg,#fbc2eb,#a6c1ee)",
+    "linear-gradient(45deg,#84fab0,#8fd3f4)",
+    "linear-gradient(45deg,#ffecd2,#fcb69f)",
+    "linear-gradient(45deg,#f6d365,#fda085)",
+    "linear-gradient(45deg,#fdfbfb,#ebedee)",
+    "linear-gradient(45deg,#e0c3fc,#8ec5fc)",
+    "linear-gradient(45deg,#a18cd1,#fbc2eb)",
+    "linear-gradient(45deg,#f093fb,#f5576c)",
+    "linear-gradient(45deg,#4facfe,#00f2fe)",
+    "linear-gradient(45deg,#43e97b,#38f9d7)",
+    "linear-gradient(45deg,#fa709a,#fee140)",
+    "linear-gradient(45deg,#30cfd0,#330867)",
+    "linear-gradient(45deg,#5ee7df,#b490ca)",
+    "linear-gradient(45deg,#d9afd9,#97d9e1)",
+    "linear-gradient(45deg,#667eea,#764ba2)",
+    "linear-gradient(45deg,#ff6a00,#ee0979)",
+    "linear-gradient(45deg,#36d1dc,#5b86e5)",
+    "linear-gradient(45deg,#fbd3e9,#bb377d)"
+  ];
+
+  const fondosNoche = [
+    "linear-gradient(45deg,#0f2027,#203a43,#2c5364)",
+    "linear-gradient(45deg,#141e30,#243b55)",
+    "linear-gradient(45deg,#1e3c72,#2a5298)",
+    "linear-gradient(45deg,#0b486b,#f56217)",
+    "linear-gradient(45deg,#232526,#414345)",
+    "linear-gradient(45deg,#20002c,#cbb4d4)",
+    "linear-gradient(45deg,#09203f,#537895)",
+    "linear-gradient(45deg,#16222a,#3a6073)",
+    "linear-gradient(45deg,#000428,#004e92)",
+    "linear-gradient(45deg,#4b6cb7,#182848)",
+    "linear-gradient(45deg,#29323c,#485563)",
+    "linear-gradient(45deg,#00223E,#FFA17F)",
+    "linear-gradient(45deg,#020024,#090979,#00d4ff)",
+    "linear-gradient(45deg,#1f1c2c,#928dab)",
+    "linear-gradient(45deg,#243949,#517fa4)",
+    "linear-gradient(45deg,#000000,#434343)",
+    "linear-gradient(45deg,#1a2a6c,#b21f1f,#fdbb2d)",
+    "linear-gradient(45deg,#4b79a1,#283e51)",
+    "linear-gradient(45deg,#16222a,#3a6073,#6b98bf)",
+    "linear-gradient(45deg,#232526,#3f4c6b)"
+  ];
+
+  let tema = 'dia';
+  let fondosActual = [...fondosDia];
+  let indiceFondo = 0;
+  const capa = document.getElementById('capa-efectos');
+  const fondoEl = document.getElementById('fondo');
+  const btnTema = document.getElementById('btn-tema');
+
+  function aplicarFondo(){
+    fondoEl.style.background = fondosActual[indiceFondo];
+    fondoEl.style.backgroundSize = '400% 400%';
+    fondoEl.style.animation = 'cambioDegradado 18s ease infinite';
+  }
+
+  function cambiarFondo(){
+    indiceFondo = (indiceFondo + 1) % fondosActual.length;
+    aplicarFondo();
+  }
+
+  function toggleTema(){
+    if(tema === 'dia'){
+      tema = 'noche';
+      document.body.classList.add('noche');
+      fondosActual = [...fondosNoche];
+      indiceFondo = 0;
+      btnTema.textContent = 'Cambiar a Día';
+      aplicarFondo();
+    } else {
+      tema = 'dia';
+      document.body.classList.remove('noche');
+      fondosActual = [...fondosDia];
+      indiceFondo = 0;
+      btnTema.textContent = 'Cambiar a Noche';
+      aplicarFondo();
+    }
+  }
+
+  function crearElementosBase(){
+    for(let i=0;i<24;i++){
+      const p = document.createElement('div');
+      p.className = 'particula';
+      p.style.left = (Math.random()*100) + 'vw';
+      p.style.top = '0';
+      p.style.animationDuration = (6 + Math.random()*10) + 's';
+      capa.appendChild(p);
+    }
+    for(let i=0;i<10;i++){
+      const f = document.createElement('div');
+      f.className = 'flor';
+      f.textContent = '❀';
+      f.style.left = (Math.random()*100) + 'vw';
+      f.style.top = '0';
+      f.style.animationDuration = (9 + Math.random()*10) + 's';
+      capa.appendChild(f);
+
+      const h = document.createElement('div');
+      h.className = 'hoja';
+      h.textContent = '🍃';
+      h.style.left = (Math.random()*100) + 'vw';
+      h.style.top = '0';
+      h.style.animationDuration = (9 + Math.random()*10) + 's';
+      capa.appendChild(h);
+    }
+  }
+
+  const tipos = ['✨','❄️','🌸','🌼','🍂','🍁','🍃','🌟','💫','🫧'];
+  let efectosActivos = false;
+  let nodosEfectos = [];
+
+  function crearEfectos(){
+    const nuevos = [];
+    tipos.forEach(simbolo=>{
+      const cantidad = 6;
+      for(let i=0;i<cantidad;i++){
+        const e = document.createElement('div');
+        e.className = 'efx';
+        e.textContent = simbolo;
+        e.style.left = (Math.random()*100) + 'vw';
+        e.style.top = '0';
+        e.style.fontSize = (16 + Math.random()*18) + 'px';
+        e.style.opacity = 0.9;
+        e.style.animationDuration = (7 + Math.random()*12) + 's';
+        capa.appendChild(e);
+        nuevos.push(e);
+      }
+    });
+    nodosEfectos = nuevos;
+  }
+
+  function limpiarEfectos(){
+    nodosEfectos.forEach(n=> n.remove());
+    nodosEfectos = [];
+  }
+
+  function toggleEfectos(){
+    if(!efectosActivos){
+      crearEfectos();
+      efectosActivos = true;
+      document.getElementById('btn-efectos').textContent = 'Quitar Efectos';
+    } else {
+      limpiarEfectos();
+      efectosActivos = false;
+      document.getElementById('btn-efectos').textContent = 'Efectos';
+    }
+  }
+
+  // ✅ Enlazar eventos para que funcionen dentro de xat
+  document.getElementById("btn-fondo").addEventListener("click", cambiarFondo);
+  document.getElementById("btn-efectos").addEventListener("click", toggleEfectos);
+  document.getElementById("btn-tema").addEventListener("click", toggleTema);
+  document.getElementById("btn-galeria").addEventListener("click", ()=>{
+    window.open("https://flickr.com/takisdesign","_blank");
+  });
+
+  crearElementosBase();
+  aplicarFondo();
+</script>
+</body>
+</html>
